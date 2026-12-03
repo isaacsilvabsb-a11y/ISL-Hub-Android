@@ -403,8 +403,12 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = label
         }
-        val iconHeight = if (iconRes == R.drawable.platform_tv_ref) dp(48) else dp(56)
-        option.addView(icon, LinearLayout.LayoutParams(-1, iconHeight).apply {
+        // Reserve a mesma altura para os dois desenhos para que os botões
+        // tenham exatamente a mesma linha de base. A TV continua visualmente
+        // menor dentro desse espaço, com padding interno.
+        val isTvIcon = iconRes == R.drawable.platform_tv_ref
+        if (isTvIcon) icon.setPadding(0, dp(4), 0, dp(4))
+        option.addView(icon, LinearLayout.LayoutParams(-1, dp(56)).apply {
             bottomMargin = dp(4)
         })
         val button = Button(this).apply {
