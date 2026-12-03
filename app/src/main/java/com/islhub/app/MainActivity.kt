@@ -423,13 +423,6 @@ class MainActivity : Activity() {
             setOnClickListener { onClick() }
         }
         option.addView(button, LinearLayout.LayoutParams(-1, dp(38)))
-        option.addView(TextView(this).apply {
-            text = "Só Android 6.0+"
-            textSize = 9f
-            setTextColor(0xFFD7DDEA.toInt())
-            gravity = Gravity.CENTER
-            maxLines = 1
-        }, LinearLayout.LayoutParams(-1, dp(22)))
         return option
     }
 
