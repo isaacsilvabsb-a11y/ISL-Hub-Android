@@ -326,7 +326,7 @@ class MainActivity : Activity() {
         }, matchWrap())
         appsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         activeApps.sortedBy { it.name.trim().lowercase(java.util.Locale.getDefault()) }.forEach { app ->
-            appsContainer.addView(appChoice(app), LinearLayout.LayoutParams(-1, dp(132)).apply {
+            appsContainer.addView(appChoice(app), LinearLayout.LayoutParams(-1, dp(142)).apply {
                 topMargin = dp(7)
                 bottomMargin = dp(7)
             })
@@ -379,30 +379,58 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        val mobileButton = compactPlatformButton("Celular")
-        val tvButton = compactPlatformButton("Smart TV/BOX")
-        mobileButton.setOnClickListener { confirmSelection(app, "Celular", mobileUrlFor(app)) }
-        tvButton.setOnClickListener { confirmSelection(app, "Smart TV/BOX", null) }
-        platformButtons.addView(mobileButton, LinearLayout.LayoutParams(0, dp(70), 1f).apply { marginEnd = dp(5) })
-        platformButtons.addView(tvButton, LinearLayout.LayoutParams(0, dp(70), 1f).apply { marginStart = dp(5) })
+        platformButtons.addView(platformOption(
+            iconRes = R.drawable.ic_phone_platform,
+            label = "Celular",
+            selectedColor = 0xFFFFC107.toInt()
+        ) { confirmSelection(app, "Celular", mobileUrlFor(app)) }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = dp(5) })
+        platformButtons.addView(platformOption(
+            iconRes = R.drawable.ic_tv_platform,
+            label = "Smart TV/BOX",
+            selectedColor = 0xFFE53935.toInt()
+        ) { confirmSelection(app, "Smart TV/BOX", null) }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(5) })
         card.addView(platformButtons, LinearLayout.LayoutParams(0, -1, 1f))
         return card
     }
 
-    private fun compactPlatformButton(label: String) = Button(this).apply {
-        text = label
-        textSize = 11f
-        isAllCaps = false
-        setTextColor(Color.WHITE)
-        typeface = Typeface.create("sans-serif", Typeface.BOLD)
-        background = rounded(0xFF2365C8.toInt(), 12, 0xFF78A8F4.toInt(), 1)
-        minHeight = 0
-        minimumHeight = 0
-        setPadding(dp(3), 0, dp(3), 0)
-        stateListAnimator = null
-        setOnFocusChangeListener { view, focused ->
-            view.background = rounded(if (focused) 0xFF357CE7.toInt() else 0xFF2365C8.toInt(), 12, if (focused) Color.WHITE else 0xFF78A8F4.toInt(), if (focused) 2 else 1)
+    private fun platformOption(iconRes: Int, label: String, selectedColor: Int, onClick: () -> Unit): View {
+        val option = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
         }
+        val icon = ImageView(this).apply {
+            setImageResource(iconRes)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setColorFilter(Color.WHITE)
+            contentDescription = label
+        }
+        option.addView(icon, LinearLayout.LayoutParams(-1, dp(52)))
+        val button = Button(this).apply {
+            text = label
+            textSize = 10f
+            isAllCaps = false
+            setTextColor(Color.BLACK)
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            background = rounded(Color.WHITE, 22)
+            minHeight = 0
+            minimumHeight = 0
+            setPadding(dp(3), 0, dp(3), 0)
+            stateListAnimator = null
+            setOnFocusChangeListener { view, focused ->
+                view.background = rounded(if (focused) selectedColor else Color.WHITE, 22)
+                icon.setColorFilter(if (focused) selectedColor else Color.WHITE)
+            }
+            setOnClickListener { onClick() }
+        }
+        option.addView(button, LinearLayout.LayoutParams(-1, dp(38)))
+        option.addView(TextView(this).apply {
+            text = "Só Android 6.0+"
+            textSize = 9f
+            setTextColor(0xFFD7DDEA.toInt())
+            gravity = Gravity.CENTER
+            maxLines = 1
+        }, LinearLayout.LayoutParams(-1, dp(22)))
+        return option
     }
 
     private fun mobileUrlFor(app: HubApi.HubApp): String? = when (app.id.lowercase()) {
