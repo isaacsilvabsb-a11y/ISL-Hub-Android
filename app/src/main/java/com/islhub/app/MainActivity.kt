@@ -380,12 +380,12 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         platformButtons.addView(platformOption(
-            iconRes = R.drawable.ic_phone_platform,
+            iconRes = R.drawable.platform_phone_ref,
             label = "Celular",
             selectedColor = 0xFFFFC107.toInt()
         ) { confirmSelection(app, "Celular", mobileUrlFor(app)) }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = dp(5) })
         platformButtons.addView(platformOption(
-            iconRes = R.drawable.ic_tv_platform,
+            iconRes = R.drawable.platform_tv_ref,
             label = "Smart TV/BOX",
             selectedColor = 0xFFFFC107.toInt()
         ) { confirmSelection(app, "Smart TV/BOX", null) }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(5) })
@@ -401,7 +401,6 @@ class MainActivity : Activity() {
         val icon = ImageView(this).apply {
             setImageResource(iconRes)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            setColorFilter(Color.WHITE)
             contentDescription = label
         }
         option.addView(icon, LinearLayout.LayoutParams(-1, dp(52)))
@@ -418,7 +417,6 @@ class MainActivity : Activity() {
             stateListAnimator = null
             setOnFocusChangeListener { view, focused ->
                 view.background = rounded(if (focused) selectedColor else Color.WHITE, 22)
-                icon.setColorFilter(if (focused) selectedColor else Color.WHITE)
             }
             setOnClickListener { onClick() }
         }
