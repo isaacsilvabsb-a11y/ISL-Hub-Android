@@ -387,7 +387,7 @@ class MainActivity : Activity() {
         platformButtons.addView(platformOption(
             iconRes = R.drawable.ic_tv_platform,
             label = "Smart TV/BOX",
-            selectedColor = 0xFFE53935.toInt()
+            selectedColor = 0xFFFFC107.toInt()
         ) { confirmSelection(app, "Smart TV/BOX", null) }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(5) })
         card.addView(platformButtons, LinearLayout.LayoutParams(0, -1, 1f))
         return card
