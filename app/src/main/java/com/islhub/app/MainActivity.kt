@@ -51,6 +51,9 @@ class MainActivity : Activity() {
     private var downloadTotalBytes = -1L
     private var downloadCompleted = false
 
+    private val everycineMobileUrl = "https://github.com/isaacsilvabsb-a11y/Unitv/releases/download/apps-2026-09-17/EveryCineCel.apk"
+    private val veloplayMobileUrl = "https://github.com/isaacsilvabsb-a11y/Unitv/releases/download/apps-2026-09-17/veloplayCel.apk"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.statusBarColor = Color.rgb(5, 9, 20)
@@ -323,7 +326,10 @@ class MainActivity : Activity() {
         }, matchWrap())
         appsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         activeApps.sortedBy { it.name.trim().lowercase(java.util.Locale.getDefault()) }.forEach { app ->
-            appsContainer.addView(appChoice(app), buttonParams(84))
+            appsContainer.addView(appChoice(app), LinearLayout.LayoutParams(-1, dp(154)).apply {
+                topMargin = dp(7)
+                bottomMargin = dp(7)
+            })
         }
         panelContent.addView(appsContainer, matchWrap())
         content.addView(panel(panelContent), LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -335,16 +341,11 @@ class MainActivity : Activity() {
     }
 
     private fun appChoice(app: HubApi.HubApp): View {
-        val button = LinearLayout(this).apply {
+        val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            isFocusable = true
-            isFocusableInTouchMode = true
-            setPadding(dp(14), dp(6), dp(14), dp(6))
+            setPadding(dp(12), dp(8), dp(12), dp(8))
             background = rounded(0xFF13233A.toInt(), 14, 0xFF34527F.toInt(), 1)
-            setOnFocusChangeListener { view, focused ->
-                view.background = rounded(if (focused) 0xFF254878.toInt() else 0xFF13233A.toInt(), 14, if (focused) 0xFFBDD4FF.toInt() else 0xFF34527F.toInt(), if (focused) 2 else 1)
-            }
         }
         val iconId = when (app.name.lowercase().filter { it.isLetterOrDigit() }) {
             "newone", "onep2p" -> R.drawable.app_newone
@@ -358,14 +359,82 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "Logo de ${app.name}"
         }
-        button.addView(icon, LinearLayout.LayoutParams(dp(68), dp(68)).apply { marginEnd = dp(15) })
-        button.addView(TextView(this).apply {
+        val appInfo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        appInfo.addView(icon, LinearLayout.LayoutParams(dp(58), dp(58)))
+        appInfo.addView(TextView(this).apply {
             text = app.name
-            textSize = 18f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
-        }, LinearLayout.LayoutParams(0, -2, 1f))
-        button.addView(TextView(this).apply { text = "›"; textSize = 32f; setTextColor(0xFFBBD2F8.toInt()); gravity = Gravity.CENTER }, LinearLayout.LayoutParams(dp(36), -1))
-        button.setOnClickListener { confirmSelection(app) }
-        return button
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }, LinearLayout.LayoutParams(dp(96), dp(28)))
+        card.addView(appInfo, LinearLayout.LayoutParams(dp(104), -1))
+
+        val platformButtons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        platformButtons.addView(platformOption(
+            iconRes = R.drawable.platform_phone_ref,
+            label = "Celular",
+            selectedColor = 0xFFFFC107.toInt()
+        ) { confirmSelection(app, "Celular", mobileUrlFor(app)) }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = dp(5) })
+        platformButtons.addView(platformOption(
+            iconRes = R.drawable.platform_tv_ref,
+            label = "Smart TV/BOX",
+            selectedColor = 0xFFFFC107.toInt()
+        ) { confirmSelection(app, "Smart TV/BOX", null) }, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(5) })
+        card.addView(platformButtons, LinearLayout.LayoutParams(0, -1, 1f))
+        return card
+    }
+
+    private fun platformOption(iconRes: Int, label: String, selectedColor: Int, onClick: () -> Unit): View {
+        val option = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        val icon = ImageView(this).apply {
+            setImageResource(iconRes)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = label
+        }
+        // Reserve a mesma altura para os dois desenhos para que os botões
+        // tenham exatamente a mesma linha de base. A TV continua visualmente
+        // menor dentro desse espaço, com padding interno.
+        val isTvIcon = iconRes == R.drawable.platform_tv_ref
+        if (isTvIcon) icon.setPadding(0, dp(4), 0, dp(4))
+        option.addView(icon, LinearLayout.LayoutParams(-1, dp(56)).apply {
+            bottomMargin = dp(4)
+        })
+        val button = Button(this).apply {
+            text = label
+            textSize = 10f
+            isAllCaps = false
+            setTextColor(Color.BLACK)
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            background = rounded(Color.WHITE, 22)
+            minHeight = 0
+            minimumHeight = 0
+            setPadding(dp(3), 0, dp(3), 0)
+            stateListAnimator = null
+            setOnFocusChangeListener { view, focused ->
+                view.background = rounded(if (focused) selectedColor else Color.WHITE, 22)
+            }
+            setOnClickListener { onClick() }
+        }
+        option.addView(button, LinearLayout.LayoutParams(-1, dp(38)))
+        return option
+    }
+
+    private fun mobileUrlFor(app: HubApi.HubApp): String? = when (app.id.lowercase()) {
+        "everycine" -> everycineMobileUrl
+        "veloplay" -> veloplayMobileUrl
+        else -> null
     }
 
     private fun actionButton(label: String) = Button(this).apply {
@@ -376,16 +445,16 @@ class MainActivity : Activity() {
         setOnFocusChangeListener { view, focused -> view.background = rounded(if (focused) 0xFF357CE7.toInt() else 0xFF2365C8.toInt(), 14, if (focused) Color.WHITE else 0xFF78A8F4.toInt(), if (focused) 2 else 1) }
     }
 
-    private fun confirmSelection(app: HubApi.HubApp) {
+    private fun confirmSelection(app: HubApi.HubApp, platform: String, overrideUrl: String?) {
         android.app.AlertDialog.Builder(this)
             .setTitle("Confirmar escolha")
-            .setMessage("Escolher ${app.name}? O servidor registrará a escolha e este token não poderá ser usado para selecionar outro aplicativo.")
+            .setMessage("Escolher ${app.name} para $platform? O servidor registrará a escolha e este token não poderá ser usado para selecionar outro aplicativo.")
             .setNegativeButton("Voltar", null)
-            .setPositiveButton("Confirmar") { _, _ -> submitSelection(app) }
+            .setPositiveButton("Confirmar") { _, _ -> submitSelection(app, overrideUrl) }
             .show()
     }
 
-    private fun submitSelection(app: HubApi.HubApp) {
+    private fun submitSelection(app: HubApi.HubApp, overrideUrl: String?) {
         val token = activationToken ?: run { showErrorScreen("A sessão expirou. Valide outro token."); return }
         for (i in 0 until appsContainer.childCount) appsContainer.getChildAt(i).isEnabled = false
         executor.execute {
@@ -393,12 +462,13 @@ class MainActivity : Activity() {
                 val chosen = HubApi.selectApp(token, app.id)
                 runOnUiThread {
                     activationToken = null
+                    val selectedUrl = overrideUrl ?: chosen.downloadUrl
                     showDownloadScreen(chosen.name)
                     if (hasInstallPermission()) {
-                        startDownload(chosen.name, chosen.downloadUrl)
+                        startDownload(chosen.name, selectedUrl)
                     } else {
                         pendingDownloadAppName = chosen.name
-                        pendingDownloadUrl = chosen.downloadUrl
+                        pendingDownloadUrl = selectedUrl
                         downloadTitle.text = "Autorização necessária"
                         downloadDescription.text = "Autorize o ISL Hub a instalar aplicativos desconhecidos para continuar."
                         try { openInstallSettings() } catch (_: Exception) {
