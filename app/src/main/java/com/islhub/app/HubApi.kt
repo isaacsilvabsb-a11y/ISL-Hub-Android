@@ -7,6 +7,7 @@ import java.net.URLEncoder
 
 internal object HubApi {
     private const val BASE = "https://whbohsawactdtjtxfsdm.supabase.co/functions/v1/isl-hub"
+    private const val GITHUB_LATEST_RELEASE = "https://api.github.com/repos/isaacsilvabsb-a11y/ISL-Hub-Android/releases/latest"
 
     data class HubApp(val id: String, val name: String)
     data class Activation(val token: String, val apps: List<HubApp>)
@@ -35,8 +36,8 @@ internal object HubApi {
         }
     }
 
-    private fun get(path: String): JSONObject {
-        val connection = (URL(BASE + path).openConnection() as HttpURLConnection).apply {
+    private fun getUrl(url: String): JSONObject {
+        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = 10_000
             readTimeout = 15_000
@@ -54,17 +55,34 @@ internal object HubApi {
         }
     }
 
+    private fun get(path: String): JSONObject = getUrl(BASE + path)
+
     fun checkForUpdate(currentVersion: String): UpdateInfo? {
         val encodedVersion = URLEncoder.encode(currentVersion, "UTF-8")
-        val result = get("/api/version?platform=android&version=$encodedVersion")
-        val latest = result.optString("latest_version").trim()
-        if (latest.isBlank() || compareVersions(latest, currentVersion) <= 0) return null
-        return UpdateInfo(
-            latestVersion = latest,
-            message = result.optString("message").trim(),
-            downloadUrl = result.optString("download_url").trim().ifBlank { null },
-            force = result.optBoolean("force_update", false)
-        )
+        return try {
+            val result = get("/api/version?platform=android&version=$encodedVersion")
+            val latest = result.optString("latest_version").trim()
+            if (latest.isBlank() || compareVersions(latest, currentVersion) <= 0) null else UpdateInfo(
+                latestVersion = latest,
+                message = result.optString("message").trim(),
+                downloadUrl = result.optString("download_url").trim().ifBlank { null },
+                force = result.optBoolean("force_update", false)
+            )
+        } catch (_: Exception) {
+            val release = getUrl(GITHUB_LATEST_RELEASE)
+            val tag = release.optString("tag_name").removePrefix("v").trim()
+            if (tag.isBlank() || compareVersions(tag, currentVersion) <= 0) return null
+            val assets = release.optJSONArray("assets")
+            var apkUrl: String? = null
+            if (assets != null) for (index in 0 until assets.length()) {
+                val asset = assets.optJSONObject(index) ?: continue
+                if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
+                    apkUrl = asset.optString("browser_download_url").trim().ifBlank { null }
+                    break
+                }
+            }
+            UpdateInfo(tag, release.optString("body").trim(), apkUrl, false)
+        }
     }
 
     private fun compareVersions(left: String, right: String): Int {
