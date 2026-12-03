@@ -326,7 +326,7 @@ class MainActivity : Activity() {
         }, matchWrap())
         appsContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         activeApps.sortedBy { it.name.trim().lowercase(java.util.Locale.getDefault()) }.forEach { app ->
-            appsContainer.addView(appChoice(app), LinearLayout.LayoutParams(-1, dp(142)).apply {
+            appsContainer.addView(appChoice(app), LinearLayout.LayoutParams(-1, dp(154)).apply {
                 topMargin = dp(7)
                 bottomMargin = dp(7)
             })
@@ -403,7 +403,7 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = label
         }
-        option.addView(icon, LinearLayout.LayoutParams(-1, dp(52)))
+        option.addView(icon, LinearLayout.LayoutParams(-1, dp(62)))
         val button = Button(this).apply {
             text = label
             textSize = 10f
