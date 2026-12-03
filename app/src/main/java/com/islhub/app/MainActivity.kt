@@ -403,7 +403,10 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = label
         }
-        option.addView(icon, LinearLayout.LayoutParams(-1, dp(62)))
+        val iconHeight = if (iconRes == R.drawable.platform_tv_ref) dp(48) else dp(56)
+        option.addView(icon, LinearLayout.LayoutParams(-1, iconHeight).apply {
+            bottomMargin = dp(4)
+        })
         val button = Button(this).apply {
             text = label
             textSize = 10f
