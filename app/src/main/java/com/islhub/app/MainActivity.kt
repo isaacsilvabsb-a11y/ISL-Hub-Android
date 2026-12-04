@@ -257,12 +257,25 @@ class MainActivity : Activity() {
             .setTitle("Atualização disponível")
             .setMessage("Uma nova atualização está disponível.\n\nDeseja atualizar agora ou mais tarde?")
             .setPositiveButton(if (update.downloadUrl != null) "Atualizar agora" else "Entendi") { _, _ ->
-                update.downloadUrl?.let { url ->
-                    try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { }
-                }
+                update.downloadUrl?.let { startUpdateDownload(it) }
             }
         if (!update.force) dialog.setNegativeButton("Mais tarde", null)
         dialog.show()
+    }
+
+    private fun startUpdateDownload(url: String) {
+        showDownloadScreen("ISL Hub")
+        if (hasInstallPermission()) {
+            startDownload("ISL Hub", url)
+        } else {
+            pendingDownloadAppName = "ISL Hub"
+            pendingDownloadUrl = url
+            downloadTitle.text = "Autorização necessária"
+            downloadDescription.text = "Autorize o ISL Hub a instalar a atualização para continuar."
+            try { openInstallSettings() } catch (_: Exception) {
+                downloadDescription.text = "Abra as configurações do Android e autorize o ISL Hub."
+            }
+        }
     }
 
     private fun beginValidation(characters: String) {
