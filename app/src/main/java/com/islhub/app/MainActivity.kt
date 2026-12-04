@@ -129,9 +129,11 @@ class MainActivity : Activity() {
                 setPadding(dp(7), dp(7), dp(7), dp(7))
                 isClickable = true
                 isFocusable = true
-                setOnClickListener { checkForUpdates() }
+                setColorFilter(Color.WHITE)
+                setOnClickListener { checkForUpdates(manual = true) }
                 setOnFocusChangeListener { view, focused ->
                     view.alpha = if (focused) 1f else 0.72f
+                    setColorFilter(if (focused) 0xFFFFC107.toInt() else Color.WHITE)
                 }
                 alpha = 0.72f
             }
@@ -258,14 +260,31 @@ class MainActivity : Activity() {
         beginValidation(characters)
     }
 
-    private fun checkForUpdates() {
+    private fun checkForUpdates(manual: Boolean = false) {
         val currentVersion = packageManager.getPackageInfo(packageName, 0).versionName ?: "0.0.0"
         executor.execute {
             try {
-                val update = HubApi.checkForUpdate(currentVersion) ?: return@execute
-                runOnUiThread { showUpdateDialog(update) }
+                val update = HubApi.checkForUpdate(currentVersion)
+                runOnUiThread {
+                    if (update != null) {
+                        showUpdateDialog(update)
+                    } else if (manual) {
+                        android.app.AlertDialog.Builder(this)
+                            .setTitle("Atualização")
+                            .setMessage("Última versão já instalada.")
+                            .setPositiveButton("OK", null)
+                            .show()
+                    }
+                }
             } catch (_: Exception) {
                 // A consulta de atualização não pode impedir o uso normal do aplicativo.
+                if (manual) runOnUiThread {
+                    android.app.AlertDialog.Builder(this)
+                        .setTitle("Atualização")
+                        .setMessage("Não foi possível verificar atualizações agora.")
+                        .setPositiveButton("OK", null)
+                        .show()
+                }
             }
         }
     }
