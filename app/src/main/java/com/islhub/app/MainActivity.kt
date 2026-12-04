@@ -253,19 +253,15 @@ class MainActivity : Activity() {
 
     private fun showUpdateDialog(update: HubApi.UpdateInfo) {
         if (isFinishing || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && isDestroyed)) return
-        val message = buildString {
-            append("A versão ").append(update.latestVersion).append(" está disponível.")
-            if (update.message.isNotBlank()) append("\n\n").append(update.message)
-        }
         val dialog = android.app.AlertDialog.Builder(this)
             .setTitle("Atualização disponível")
-            .setMessage(message)
-            .setPositiveButton(if (update.downloadUrl != null) "Atualizar" else "Entendi") { _, _ ->
+            .setMessage("Uma nova atualização está disponível.\n\nDeseja atualizar agora ou mais tarde?")
+            .setPositiveButton(if (update.downloadUrl != null) "Atualizar agora" else "Entendi") { _, _ ->
                 update.downloadUrl?.let { url ->
                     try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { }
                 }
             }
-        if (!update.force) dialog.setNegativeButton("Agora não", null)
+        if (!update.force) dialog.setNegativeButton("Mais tarde", null)
         dialog.show()
     }
 
