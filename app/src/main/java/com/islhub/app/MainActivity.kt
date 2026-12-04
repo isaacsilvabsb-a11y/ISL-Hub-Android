@@ -118,14 +118,33 @@ class MainActivity : Activity() {
         return row
     }
 
-    private fun buildFooter(): View = TextView(this).apply {
+    private fun buildFooter(): View {
         val version = packageManager.getPackageInfo(packageName, 0).versionName ?: "1.1.0"
-        text = "Desenvolvido por ISL PrimeTV   •   v$version"
-        textSize = 11f
-        setTextColor(0xFFD8E0F0.toInt())
-        gravity = Gravity.END or Gravity.CENTER_VERTICAL
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        setPadding(0, dp(8), dp(4), dp(6))
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            val updateIcon = ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.ic_update_check)
+                contentDescription = "Procurar atualizações"
+                setPadding(dp(7), dp(7), dp(7), dp(7))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { checkForUpdates() }
+                setOnFocusChangeListener { view, focused ->
+                    view.alpha = if (focused) 1f else 0.72f
+                }
+                alpha = 0.72f
+            }
+            addView(updateIcon, LinearLayout.LayoutParams(dp(36), dp(36)))
+            addView(TextView(this@MainActivity).apply {
+                text = "Desenvolvido por ISL PrimeTV   •   v$version"
+                textSize = 11f
+                setTextColor(0xFFD8E0F0.toInt())
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setPadding(0, dp(8), dp(4), dp(6))
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
     }
 
     private fun panel(content: View): View {
