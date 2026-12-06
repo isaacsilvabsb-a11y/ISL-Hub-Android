@@ -598,7 +598,7 @@ class MainActivity : Activity() {
         startActivity(intent)
     }
 
-    private val allowedDownloadHosts = setOf("github.com", "www.github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
+    private val allowedDownloadHosts = setOf("github.com", "www.github.com", "raw.githubusercontent.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
 
     private fun startDownload(appName: String, initialUrl: String) {
         downloadTitle.text = "Baixando seu aplicativo…"
