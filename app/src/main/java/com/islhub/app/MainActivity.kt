@@ -394,12 +394,13 @@ class MainActivity : Activity() {
             setPadding(dp(12), dp(8), dp(12), dp(8))
             background = rounded(0xFF13233A.toInt(), 14, 0xFF34527F.toInt(), 1)
         }
-        val iconId = when (app.name.lowercase().filter { it.isLetterOrDigit() }) {
-            "newone", "onep2p" -> R.drawable.app_newone
-            "everycine" -> R.drawable.app_everycine
-            "veloplay", "velo", "veloplaytv" -> R.drawable.app_veloplay
-            "saimo", "saimotv" -> R.drawable.app_saimotv
-            "stvesportes" -> R.drawable.app_stv_esportes
+        val appKey = "${app.id} ${app.name}".lowercase().filter { it.isLetterOrDigit() }
+        val iconId = when {
+            appKey.contains("newone") || appKey.contains("onep2p") -> R.drawable.app_newone
+            appKey.contains("everycine") -> R.drawable.app_everycine
+            appKey.contains("veloplay") || appKey.contains("velo") -> R.drawable.app_veloplay
+            appKey.contains("saimo") -> R.drawable.app_saimotv
+            appKey.contains("stvesportes") || appKey.contains("stvsports") || appKey.contains("stvsport") -> R.drawable.app_stv_esportes
             else -> R.drawable.isl_hub_logo
         }
         val icon = ImageView(this).apply {
