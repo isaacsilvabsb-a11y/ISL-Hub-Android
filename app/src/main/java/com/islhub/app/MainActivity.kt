@@ -399,6 +399,7 @@ class MainActivity : Activity() {
             "everycine" -> R.drawable.app_everycine
             "veloplay", "velo", "veloplaytv" -> R.drawable.app_veloplay
             "saimo", "saimotv" -> R.drawable.app_saimotv
+            "stvesportes" -> R.drawable.app_stv_esportes
             else -> R.drawable.isl_hub_logo
         }
         val icon = ImageView(this).apply {
