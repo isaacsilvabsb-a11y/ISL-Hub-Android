@@ -396,6 +396,7 @@ class MainActivity : Activity() {
         }
         val appKey = "${app.id} ${app.name}".lowercase().filter { it.isLetterOrDigit() }
         val iconId = when {
+            appKey.contains("islprime") -> R.drawable.app_islprime_plus
             appKey.contains("newone") || appKey.contains("onep2p") -> R.drawable.app_newone
             appKey.contains("everycine") -> R.drawable.app_everycine
             appKey.contains("veloplay") || appKey.contains("velo") -> R.drawable.app_veloplay
